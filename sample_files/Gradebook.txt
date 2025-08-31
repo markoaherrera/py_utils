@@ -1,0 +1,206 @@
+Sync grades from canvas to our system
+Monday, 22 November 2021
+14:27
+Workflow
+Same payload
+System types
+Eg. Canvas, campusnexus, 
+Systems
+Instancias de sistemas, 
+Eg. Brookline.instructure.com
+Unitek.instructure.com
+systemSchools
+Para relacionar escuelas con system
+integrationJobs
+E.g conversion
+Models
+Thursday, 25 November 2021
+12:24
+Integration
+IntegrationType
+SystemSchool
+SystemType
+Y SystemMapping -> System
+Probar los modelos
+Logica para jalar integrations filtrados por type
+Use a method
+Jalar system type
+Agregar los system school 
+Agregar system type
+Se puede con scopes
+Assiggnments de grade API
+interface Grade {
+  gradeID: number;  // id
+  assignmentID: number;
+  grade: number;
+  submittedAt: Date;   // if submitted_at else graded_at
+}
+Workflow_state === "graded"
+Capillas el recuerdo sementerio a las flores
+Mañana 12 medio dia
+Test database usr/pwd.
+admin
+4jvxcnRB
+Refactor pre-doc CK-15476
+Wednesday, 15 December 2021
+11:29
+Identify what systems are itnegrated for different schools
+Identify the last time a sync of a system occurred for a given system
+Identify data points that are affected by said integration
+** what do you mean by data points
+List dependencies for systems to move to new system mapping paradigm for gradebook
+Dependencies to move to new system mapping paradigm for gradebook
+New entities 
+Integration: Defines the integration between a school and CourseKey, which type of integration is, if it is enabled and what options are used for this particular integration
+Attributes:
+integrationID: Key
+Enabled: Defines if an integration is enabled or not
+Options: Defines the parameters for executing an integration
+systemSchoolID: Relationship to different SystemSchools
+integrationTypeID: Defines the type of integration, see integration entity:
+IntegrationType: Defines the available integrations types.
+Attributes: 
+integrationTypeID: Key
+Name: Enumerated name of type (LTI, Grades, Roster, Conversion)
+Description: A textual description of the integration type
+OptionsSchema: An object to define additional parameters for an integrationType
+SystemSchool: Defines a many to many relationship between a system and each CourseKey school. 
+Attributes: 
+systemSchoolID: Key
+schoolID: Relationship to a single CourseKey school
+systemID: Relationship to different systems
+externalID: External identifier of a school
+SystemType: Defines the type of external system available for integration.
+Attributes: 
+systemTypeID: Key
+Name: Enumerated name of system type (Canvas, Brightspace, CampusNexus)
+Description: A textual description of the system type.
+AuthenticationSchema: Schema that defines the structure of the authentication data for the system type
+System: Formerly SystemMapping, Defines each and every instance of an integration system, what data endpoint should be used, and the authentication schema for the corresponding data endpoint.
+Attributes: 
+SystemID: Key
+Uri: data endpoint for the system instance to integrate with
+Name: Name of the system instance for integration
+SystemTypeID: The type of the system instance, relation to SystemType entity
+Description: A textual description of the system instance
+IsThirdParty: Determines if the system is external
+Authentication: Object containing authentication information for using the system.
+Deploy
+Tuesday, 25 January 2022
+16:34
+Deploy code
+Changes to DB
+Run the script
+Prod diagnosys
+Thursday, 27 January 2022
+14:27
+First run
+Pointing to staging
+X-Ray
+Thursday, 3 February 2022
+16:08
+Early documentation 
+https://docs.google.com/document/d/1uWDK9SSggCpgwXHeLOUAnk4ESaB1aF-h1xuWRVQykuA
+syncActivities
+School-config refactor
+Monday, 7 March 2022
+16:30
+npm i https://github.com/course-key/school-config.git#release/SchoolConfigManagement
+Creating test data
+Tuesday, 8 March 2022
+16:44
+Jobs query
+select i.integrationID, i.systemSchoolID, ss.schoolID, s.name,
+        sm.sysID, sm.uri, sm.name
+from integration i
+ inner join systemSchool ss on ss.systemSchoolID = i.systemSchoolID 
+ inner join school s on s.schoolID = ss.schoolID
+ inner join systemMapping sm on sm.sysID = ss.systemID  
+where i.enabled = 1 and i.integrationTypeID = 1;
+Grades
+Friday, 22 July 2022
+15:11
+Grades V2 grades IDs
+Monday, 3 October 2022
+16:09
+Issue: Repeated Ids for assignment, quizzes and discussions
+@ck/grades: grade { gradeID: 123, assignmentID: 117, sisUserID: '71367882' }
+@ck/grades: grade { gradeID: 123, assignmentID: 117, sisUserID: '71367882' }
+@ck/grades: grade { gradeID: 123, assignmentID: 117, sisUserID: '71367882' }
+Assignments unit test
+Tuesday, 18 October 2022
+17:03
+Logic
+Get school
+Create lms adapter
+New ck client
+Get courses
+Get ck assignments
+Get ck assignment Ids
+Under a serial concurrency based on courses
+Always resolve (from errors)
+Validate coursemapping 
+Get lms assignments
+Determine new and update assignments
+Call BE add assignments
+Call BE update assignments
+Count +1 courses synced
+Assignment load orchestration
+Wednesday, 14 June 2023
+12:16
+This code block assigns a list of course data to the rawCourses constant.
+    const rawCourses = await getCoursesBySchoolIDs(
+      schoolIDs,
+      filter,
+    );
+
+The schoolIDs constant is an array of strings representing schools
+Each element of rawCourses has at least the following element
+courseID: a number that identifies each course
+name: name of the course
+schoolID: a string that identifies the school ID the course belongs to.
+The array will be ordered by schoolID
+
+It is required to create an array of objects with the following elements:
+schoolID
+courseIDs: which contains a list of schoolIDs with a maximum length of 25
+Please write the correct code in TypeScript to accomplish this
+Having this code line of a sequelize query to the table Course
+Course.findAll({
+    where: {
+      schoolID,
+      isActive: true,
+      start: {$lt: start},
+      end: {$gt: end},
+    },
+    include: [{model: CourseMapping, required: true}],
+  })
+how can I add an optional where attribute, for example the following attribute:
+courseID: {$in: courseIDs}
+Blackboard
+Tuesday, 25 June 2024
+10:52 AM
+Tasks
+Boilerplate -- Factory pattern
+Adapt oauth2
+BB instance 
+Assignments - Vinicius
+Grades - Miguel
+Optimizations
+Thursday, 26 September 2024
+6:48 PM
+Test plan
+Test cases
+Event body log
+Avoid logging submissions without assignments
+Test canvas gruping axios call
+Test course validation warning log
+Test env
+Staging: if there's an whale enabled in staging if not integrations
+Is grades ready for integrations env.
+Test data
+Test cases
+Can be any school
+Might need specific case from prod, therefore integration test
+Might need test from prod and verify missing data
+Might need specific case like TC 2

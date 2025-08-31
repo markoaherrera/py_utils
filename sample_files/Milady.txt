@@ -1,0 +1,95 @@
+Initial view
+Wednesday, 5 January 2022
+18:53
+Courses
+Wednesday, 5 January 2022
+18:54
+CIMA API
+Course
+Id
+Name
+Style: [Instructor, Self spaced, Blended]
+course_code
+section_code
+picture
+semester
+start: date (not self paced)
+finish: date not self pace
+class_times: array of objects
+day
+from
+to
+Location
+** self paced ?
+Weighting_style: [MaxScore, Points, Percent, Equally]
+display_in_catalog:  (display in catalogue, is it like active?)
+Archived: (true is archived)
+catalog_category: ?
+grademap
+grading_periods
+custom_fields = array of key value pairs
+notes
+Advantage API
+Campuses and catalogues
+Advantage SIS
+api/v1/AcademicRecords/Student/GetStudentRegisteredCourses 
+SIS integration
+Wednesday, 12 January 2022
+11:56
+Courses
+Fetch from CIMA
+Enrollments 
+Conversion
+Thursday, 13 January 2022
+16:12
+Current used tables
+getBlendedCourses
+Course
+CourseMappings
+AttendanceOption
+ConversionCourse
+School
+getBlendedCourseUsers
+User
+Member
+Account
+UserMapping
+Course
+School
+CourseMapping
+AttendanceOption
+Creating Assignments
+US6 As an admin of a Milady-integrated school, I want to sync my courses’ assignments to CourseKey, so that I can sync user’s attendance and submissions appropriately related to the right assignments in a course.
+DB Table ConversionAssignment
+Endpoint GET get_assignments_for_class
+US7 As an admin of a Milady-integrated school, I want to sync my students’ submissions to CourseKey of specific assignments, so that I can sync user’s attendance and time awarded appropriately related to the right assignments in a course.
+DB Table conversionAssignmentSubmission
+Endpoint
+GET get_grades_for_class
+Array of grades by user, there is no submissions endpoint
+US2 As an admin of a Milady-integrated school, I want to store the total time and the check-in and check-out time for an attendance session, so that I can see the total time in CourseKey UI and push the start and end times of attendance sessions into FAME (SIS) report.
+Acceptance criteria: Add 2 new optional fields in the conversionAssignment table
+Note: Check-in check-out is not related 
+ConversionCourse
+Conversion testing
+Wednesday, 19 January 2022
+16:04
+User 
+https://www.miladycima.com/user/show/3624828
+3624828
+https://www.miladycima.com/learner_dropbox_assessment/submissions/12378710
+12378710
+Class 659694
+https://www.miladycima.com/learner_dropbox_assessment/show/12378718
+12378718
+Submission
+{
+"id": 12378507,
+"points": 6.0,
+"submitted_at": "2021-05-25T18:14:52.000-04:00",
+"percent": "17",
+"grade": "F",
+"score": 1.0,
+"comment": null
+},
+B4triYi4
