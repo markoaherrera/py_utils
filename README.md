@@ -6,4 +6,10 @@ Install uv `brew install uv`
 
 Sync project `uv sync`
 
-Run util, e.g. `uv run doc2txt`
+Run util, e.g.:
+
+```bash
+uv run doc2txt
+uv run doc2md
+uv run onenote-splitter <path_to_onenote_file.txt>
+```
